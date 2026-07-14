@@ -4,6 +4,8 @@
 
 A production-grade real-time financial dashboard that tracks **1,000+ financial assets** with **<1-second latency**, built to simulate the data flow patterns of consumer fintech platforms.
 
+**[Live Demo →](https://rtfinanceboard-frontend.vercel.app)**
+
 [![CI](https://github.com/abhiramgorle/RTFinanceBoard/actions/workflows/ci.yml/badge.svg)](https://github.com/abhiramgorle/RTFinanceBoard/actions/workflows/ci.yml)
 
 ---
@@ -110,26 +112,35 @@ npm run dev       # Starts on http://localhost:3000
 
 ## Deployment
 
+| Service | Platform | URL |
+|---|---|---|
+| Frontend | Vercel | https://rtfinanceboard-frontend.vercel.app |
+| Backend API | Railway | https://backend-production-734a.up.railway.app/graphql |
+| Health check | Railway | https://backend-production-734a.up.railway.app/health |
+
 ### Backend → Railway
 
-1. Connect your GitHub repo to [Railway](https://railway.app)
-2. Select the `backend/` folder as root
-3. Set environment variables:
-   ```
-   REDIS_URL=rediss://default:<TOKEN>@<HOST>:6380
-   CORS_ORIGINS=https://your-app.vercel.app
-   ```
-4. Railway auto-detects Dockerfile and deploys
+The backend is containerised via Docker (multi-stage Alpine build) and deployed on Railway with root directory `backend/`, an ON_FAILURE restart policy, and a `/health` liveness probe.
+
+Required environment variables:
+```
+NODE_ENV=production
+PORT=4000
+REDIS_URL=rediss://default:<TOKEN>@<HOST>:6380
+UPSTASH_REDIS_REST_URL=https://<instance>.upstash.io
+UPSTASH_REDIS_REST_TOKEN=<token>
+CORS_ORIGINS=https://rtfinanceboard-frontend.vercel.app
+```
 
 ### Frontend → Vercel
 
-1. Import repo in [Vercel](https://vercel.com)
-2. Set root directory to `frontend/`
-3. Set environment variables:
-   ```
-   VITE_GRAPHQL_HTTP_URL=https://your-backend.railway.app/graphql
-   VITE_GRAPHQL_WS_URL=wss://your-backend.railway.app/graphql
-   ```
+The frontend is a static Vite build deployed on Vercel with a catch-all SPA rewrite (`"source": "/(.*)" → "/index.html"`).
+
+Required environment variables (baked in at build time):
+```
+VITE_GRAPHQL_HTTP_URL=https://backend-production-734a.up.railway.app/graphql
+VITE_GRAPHQL_WS_URL=wss://backend-production-734a.up.railway.app/graphql
+```
 
 ---
 
