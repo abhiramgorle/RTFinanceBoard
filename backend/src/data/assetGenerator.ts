@@ -134,7 +134,7 @@ function buildAsset(
     price: +price.toFixed(4),
     open: +open.toFixed(4),
     change: +(price - open).toFixed(4),
-    changePercent: +((price - open) / open * 100).toFixed(4),
+    changePercent: open !== 0 ? +((price - open) / open * 100).toFixed(4) : 0,
     volume: Math.floor(Math.random() * 10_000_000 + 100_000),
     marketCap: Math.floor(marketCapMultiplier),
     high24h: +(Math.max(open, price) + highOffset).toFixed(4),

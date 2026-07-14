@@ -204,7 +204,7 @@ export function startSimulator(): void {
         ...asset,
         price: newPrice,
         change: +(newPrice - asset.open).toFixed(6),
-        changePercent: +((newPrice - asset.open) / asset.open * 100).toFixed(4),
+        changePercent: asset.open !== 0 ? +((newPrice - asset.open) / asset.open * 100).toFixed(4) : 0,
         volume: newVol,
         high24h: +newHigh.toFixed(6),
         low24h: +newLow.toFixed(6),
